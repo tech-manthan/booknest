@@ -87,4 +87,17 @@ router.delete("/:id", authenticate, async (req, res) => {
   }
 });
 
+// get recommended books by the logged in user
+router.get("/user", authenticate, async (req, res) => {
+  try {
+    const books = await Book.find({ user: req.user._id }).sort({
+      createdAt: -1,
+    });
+    res.json(books);
+  } catch (error) {
+    console.error("Get user books error:", error.message);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 export default router;
