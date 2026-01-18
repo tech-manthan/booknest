@@ -25,6 +25,7 @@ interface AuthState {
   user: User | null;
   token: string | null;
   isLoading: boolean;
+  isCheckingAuth: boolean;
 
   register: (
     username: string,
@@ -33,6 +34,9 @@ interface AuthState {
   ) => Promise<AuthResult>;
 
   login: (email: string, password: string) => Promise<AuthResult>;
+
+  checkAuth: () => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -100,5 +104,25 @@ export const useAuthStore = create<AuthState>((set) => ({
       set({ isLoading: false });
       return { success: false, error: (error as Error).message };
     }
+  },
+
+  checkAuth: async () => {
+    try {
+      const token = await AsyncStorage.getItem("token");
+      const userJson = await AsyncStorage.getItem("user");
+      const user = userJson ? JSON.parse(userJson) : null;
+
+      set({ token, user });
+    } catch (error) {
+      console.log("Auth check failed", error);
+    } finally {
+      set({ isCheckingAuth: false });
+    }
+  },
+
+  logout: async () => {
+    await AsyncStorage.removeItem("token");
+    await AsyncStorage.removeItem("user");
+    set({ token: null, user: null });
   },
 }));
