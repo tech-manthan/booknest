@@ -1,7 +1,6 @@
+import COLORS from "@/constants/colors";
 import { View, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import COLORS from "../constants/colors";
-
 export default function SafeScreen({
   children,
 }: {
