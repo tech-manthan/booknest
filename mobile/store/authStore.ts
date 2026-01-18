@@ -31,6 +31,8 @@ interface AuthState {
     email: string,
     password: string,
   ) => Promise<AuthResult>;
+
+  login: (email: string, password: string) => Promise<AuthResult>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -57,6 +59,37 @@ export const useAuthStore = create<AuthState>((set) => ({
       const data: AuthResponse = await response.json();
 
       if (!response.ok) throw new Error(data.message || "Something went wrong");
+      await AsyncStorage.setItem("user", JSON.stringify(data.user));
+      await AsyncStorage.setItem("token", data.token);
+
+      set({ token: data.token, user: data.user, isLoading: false });
+
+      return { success: true };
+    } catch (error) {
+      set({ isLoading: false });
+      return { success: false, error: (error as Error).message };
+    }
+  },
+
+  login: async (email: string, password: string) => {
+    set({ isLoading: true });
+
+    try {
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data: AuthResponse = await response.json();
+
+      if (!response.ok) throw new Error(data.message || "Something went wrong");
+
       await AsyncStorage.setItem("user", JSON.stringify(data.user));
       await AsyncStorage.setItem("token", data.token);
 
