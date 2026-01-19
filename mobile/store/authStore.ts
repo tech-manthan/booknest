@@ -1,20 +1,7 @@
 import { create } from "zustand";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_URL } from "../constants/api";
-
-export interface User {
-  id: string;
-  username: string;
-  email: string;
-  profileImage: string;
-  createdAt: string;
-}
-
-interface AuthResponse {
-  user: User;
-  token: string;
-  message?: string;
-}
+import { AuthResponse, User } from "@/types";
 
 interface AuthResult {
   success: boolean;
